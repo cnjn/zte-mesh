@@ -1,0 +1,55 @@
+.zte-mesh-badge {
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	padding: var(--space-hair, .125rem) var(--space-2, .5rem);
+	border: 1px solid var(--mesh-state-border, var(--border, #c9cdd2));
+	border-radius: var(--radius-md, .5rem);
+	background: var(--mesh-state-bg, var(--muted, #eef0f3));
+	color: var(--mesh-state-text, var(--foreground, #43505d));
+	font-size: var(--text-caption, .8125rem);
+	font-weight: 500;
+	line-height: 1.25;
+}
+
+.zte-mesh-badge[data-state="online"] {
+	--mesh-state-bg: var(--link-up-bg, #e2f2e8);
+	--mesh-state-text: var(--link-up-text, #205f3b);
+	--mesh-state-border: var(--link-up-border, #a9d3b9);
+}
+
+#zte-mesh-status {
+	--mesh-error-bg: #fdf0f0;
+	--mesh-error-text: #9c3434;
+	--mesh-error-border: #f3c2c2;
+}
+
+:root:is(.dark, [data-darkmode="true"]) #zte-mesh-status {
+	--mesh-error-bg: #402626;
+	--mesh-error-text: #f0b4b4;
+	--mesh-error-border: #754646;
+}
+
+.zte-mesh-badge[data-state="error"] {
+	--mesh-state-bg: var(--mesh-error-bg);
+	--mesh-state-text: var(--mesh-error-text);
+	--mesh-state-border: var(--mesh-error-border);
+}
+
+.zte-mesh-error {
+	color: var(--mesh-error-text);
+}
+
+#zte-mesh-status .td,
+#zte-mesh-nodes .td {
+	vertical-align: middle;
+}
+
+.zte-mesh-node-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2, .5rem);
+}
