@@ -15,31 +15,29 @@
 }
 
 .zte-mesh-badge[data-state="online"] {
-	--mesh-state-bg: var(--link-up-bg, #e2f2e8);
-	--mesh-state-text: var(--link-up-text, #205f3b);
-	--mesh-state-border: var(--link-up-border, #a9d3b9);
+	--mesh-state-bg: #46a546;
+	--mesh-state-text: #102812;
+	--mesh-state-border: #367f37;
 }
 
-#zte-mesh-status {
-	--mesh-error-bg: #fdf0f0;
-	--mesh-error-text: #9c3434;
-	--mesh-error-border: #f3c2c2;
-}
-
-:root:is(.dark, [data-darkmode="true"]) #zte-mesh-status {
-	--mesh-error-bg: #402626;
-	--mesh-error-text: #f0b4b4;
-	--mesh-error-border: #754646;
+.zte-mesh-badge[data-state="offline"] {
+	--mesh-state-bg: #999;
+	--mesh-state-text: #202020;
+	--mesh-state-border: #777;
 }
 
 .zte-mesh-badge[data-state="error"] {
-	--mesh-state-bg: var(--mesh-error-bg);
-	--mesh-state-text: var(--mesh-error-text);
-	--mesh-state-border: var(--mesh-error-border);
+	--mesh-state-bg: #b94a48;
+	--mesh-state-text: #fff;
+	--mesh-state-border: #953b39;
 }
 
 .zte-mesh-error {
-	color: var(--mesh-error-text);
+	color: #9c3434;
+}
+
+:root:is(.dark, [data-darkmode="true"]) .zte-mesh-error {
+	color: #f0b4b4;
 }
 
 #zte-mesh-status .td,
@@ -51,5 +49,9 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--space-2, .5rem);
+	gap: var(--space-2, .5rem) var(--space-3, .75rem);
+}
+
+.zte-mesh-node-actions > button {
+	margin: 0;
 }
