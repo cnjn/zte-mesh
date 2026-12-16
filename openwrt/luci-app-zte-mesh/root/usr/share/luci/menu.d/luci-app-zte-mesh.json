@@ -1,7 +1,6 @@
 {
 	"admin/network/zte-mesh": {
 		"title": "ZTE Mesh",
-		"css": "view/network/zte-mesh.css",
 		"order": 62,
 		"action": {
 			"type": "view",

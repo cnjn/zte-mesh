@@ -92,6 +92,11 @@ var ReportingGridSection = form.GridSection.extend({
 
 return view.extend({
 	load: function() {
+		// Menu metadata does not reliably load styles across LuCI themes and versions.
+		var stylesheet = L.resource('view/network/zte-mesh.css');
+		if (!document.head.querySelector('link[href="' + stylesheet + '"]'))
+			document.head.appendChild(E('link', { 'rel': 'stylesheet', 'href': stylesheet }));
+
 		return Promise.all([
 			callStatus(),
 			network.getHostHints(),
