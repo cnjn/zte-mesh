@@ -61,8 +61,8 @@ function lookupAddress(hints, mac) {
 	return null;
 }
 
-function badge(text, cls) {
-	return E('span', { 'class': 'ifacebadge', 'style': cls ? 'background:' + cls : null }, text);
+function badge(text, state) {
+	return E('span', { 'class': 'zte-mesh-badge', 'data-state': state }, text);
 }
 
 /*
@@ -92,6 +92,11 @@ var ReportingGridSection = form.GridSection.extend({
 
 return view.extend({
 	load: function() {
+		// Menu metadata does not reliably load styles across LuCI themes and versions.
+		var stylesheet = L.resource('view/network/zte-mesh.css');
+		if (!document.head.querySelector('link[href="' + stylesheet + '"]'))
+			document.head.appendChild(E('link', { 'rel': 'stylesheet', 'href': stylesheet }));
+
 		return Promise.all([
 			callStatus(),
 			network.getHostHints(),
@@ -120,8 +125,8 @@ return view.extend({
 		var local = info.role === 'main';   /* controller that also puts the profile on the air (rpcd reports "auto" as this) */
 		var running = info.running && state && state.running && !stale;
 		row(child ? _('Child router') : local ? _('Main router') : _('Controller'), running
-			? badge(_('Running'), '#46a546')
-			: badge(info.running ? _('Starting or stalled') : _('Stopped'), '#b94a48'));
+			? badge(_('Running'), 'online')
+			: badge(info.running ? _('Starting or stalled') : _('Stopped'), 'error'));
 		if (child)
 			row(_('Device role'), _('Child router, managed by the controller'));
 		else if (!local)
@@ -134,8 +139,8 @@ return view.extend({
 					? _('On (ZTE enhanced)') : _('Off (ZTE compatible)'));
 				row(_('Wi-Fi updates sent'), String(state.config_applied));
 			}
-			row(_('Wired port'), info.attached ? badge(_('Attached to the LAN bridge'), '#46a546')
-			                                   : badge(_('Not attached'), '#b94a48'));
+			row(_('Wired port'), info.attached ? badge(_('Attached to the LAN bridge'), 'online')
+			                                   : badge(_('Not attached'), 'error'));
 		}
 
 		/* Both roles that put a profile into /etc/config/wireless report it: a child gets the profile from the
@@ -144,7 +149,7 @@ return view.extend({
 		if ((child || local) && info.sync) {
 			var sy = info.sync, syAge = sy.epoch > 0 ? Math.max(0, Math.round(Date.now() / 1000 - sy.epoch)) : -1;
 			row(_('Wi-Fi synchronisation'), [
-				sy.result === 'ok' ? badge(_('Applied'), '#46a546') : badge(_('Failed'), '#b94a48'),
+				sy.result === 'ok' ? badge(_('Applied'), 'online') : badge(_('Failed'), 'error'),
 				syAge >= 0 ? ' ' + _('%d s ago').format(syAge) : '',
 				sy.bands ? ' · ' + sy.bands : '',
 				sy.message ? ' · ' + sy.message : ''
@@ -152,7 +157,7 @@ return view.extend({
 		}
 
 		if (state && state.config_error)
-			row(_('Last configuration problem'), E('span', { 'style': 'color:#b94a48' }, state.config_error));
+			row(_('Last configuration problem'), E('span', { 'class': 'zte-mesh-error' }, state.config_error));
 		if (state && state.restart_required)
 			row(_('Pending'), _('A setting changed that the controller reads only at start; restart the controller to apply it.'));
 		if (stale && info.running)
@@ -174,7 +179,7 @@ return view.extend({
 				});
 			});
 		};
-		return E('div', { 'class': 'cbi-section-actions' }, [
+		return E('div', { 'class': 'zte-mesh-node-actions' }, [
 			E('button', {
 				'class': 'btn cbi-button cbi-button-negative',
 				'click': ui.createHandlerFn(this, function() {
@@ -194,8 +199,8 @@ return view.extend({
 						])
 					]);
 				})
-			}, _('Restart')), ' ',
-			E('button', { 'class': 'btn cbi-button', 'click': led(true) }, _('Light on')), ' ',
+			}, _('Restart')),
+			E('button', { 'class': 'btn cbi-button', 'click': led(true) }, _('Light on')),
 			E('button', { 'class': 'btn cbi-button', 'click': led(false) }, _('Light off'))
 		]);
 	},
@@ -240,7 +245,7 @@ return view.extend({
 				E('td', { 'class': 'td' }, node.zte ? 'ZTE' : _('Standard')),
 				E('td', { 'class': 'td' }, node.light === 1 ? _('On') : (node.light === 0 ? _('Off') : '-')),
 				E('td', { 'class': 'td' }, (node.online && node.stations >= 0) ? String(node.stations) : '-'),
-				E('td', { 'class': 'td' }, node.online ? badge(_('Online'), '#46a546') : badge(_('Offline'), '#999')),
+				E('td', { 'class': 'td' }, node.online ? badge(_('Online'), 'online') : badge(_('Offline'), 'offline')),
 				E('td', { 'class': 'td' }, (node.online && node.zte) ? self.renderNodeActions(node, title) : '-')
 			]));
 		});
